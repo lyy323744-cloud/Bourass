@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahla DZ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{margin:0;font-family:'Cairo',sans-serif;background:#0f3d2e;color:white;text-align:center}
+h1{margin-top:20px;font-size:38px}
+
+.icons{display:flex;justify-content:center;gap:20px;margin:20px}
+.icon-box{background:#145c43;padding:20px;border-radius:20px;box-shadow:0 0 20px #00ff99;width:120px}
+.circle{border-radius:50%;border:3px dashed #00ff99}
+
+.countdown{display:flex;justify-content:center;gap:10px;margin:10px}
+.time{background:#00ff99;color:#003322;padding:10px;border-radius:10px;font-weight:bold}
+
+.gallery{max-width:400px;margin:20px auto;position:relative}
+.gallery img{width:100%;border-radius:20px}
+.gallery button{position:absolute;top:45%;transform:translateY(-50%);background:#00ff99;border:none;padding:10px;border-radius:50%;cursor:pointer;font-size:20px}
+.gallery button:nth-child(2){left:10px}
+.gallery button:nth-child(3){right:10px}
+
+.form-box{
+background:white;color:black;margin:10px auto;padding:12px;
+border-radius:20px;width:90%;max-width:400px;
+box-shadow:0 0 20px #00ff99;
+animation:float 3s infinite
+}
+
+input,select{width:95%;padding:8px;border-radius:15px;border:2px solid #0f3d2e}
+
+.delivery{display:flex;justify-content:center;gap:10px;margin:10px}
+.delivery div{
+background:white;color:#0f3d2e;padding:10px 20px;
+border-radius:15px;cursor:pointer
+}
+.selected{background:#0f3d2e!important;color:white!important}
+
+button{padding:10px 20px;border:none;border-radius:15px;cursor:pointer}
+.error{color:red;font-size:13px}
+.shake{color:red;animation:shake 1s infinite}
+
+.overlay{
+position:fixed;top:0;left:0;width:100%;height:100%;
+background:white;display:none;justify-content:center;
+align-items:center;flex-direction:column;color:#0f3d2e
+}
+.success{
+width:100px;height:100px;border-radius:50%;
+background:#0f3d2e;color:white;
+display:flex;align-items:center;justify-content:center;
+font-size:40px
+}
+
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-3px)}
+50%{transform:translateX(3px)}
+75%{transform:translateX(-3px)}
+100%{transform:translateX(0)}
+}
+@keyframes float{
+0%{transform:translateY(0)}
+50%{transform:translateY(-5px)}
+100%{transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<h1>Sahla DZ</h1>
+
+<div class="icons">
+<div class="icon-box">🚚<br>48h-24h<br>توصيل سريع</div>
+<div class="icon-box circle">ضمان 100%</div>
+<div class="icon-box circle">سعر وجودة</div>
+</div>
+
+<div class="countdown">
+<div class="time" id="h"></div>
+<div class="time" id="m"></div>
+<div class="time" id="s"></div>
+</div>
+
+<div class="gallery">
+<img id="img" src="images/product1.jpg">
+<button onclick="prev()">❮</button>
+<button onclick="next()">❯</button>
+</div>
+
+<p style="padding:15px">
+😍جهاز الغلق الحراري المتطور هو الرفيق المثالي لكل سيدة بيت:<br>
+🔸 للمجمد: غلق محكم 100% يمنع دخول الهواء للأكل.<br>
+🔸 للقاراج: يحفظ المكسرات والحلويات مقرمشة لأطول مدة.<br>
+🔸 للسفر: خذيه معاك في خرجاتك لإعادة غلق أكياس الطعام بسهولة.<br>
+أصلي، متين، وشكله أنيق يضيف لمسة عصرية لمطبخك. 💎<br>
+⚠️ ملاحظة: الكمية محدودة جداً بسبب الطلب الكبير.🛍️
+</p>
+
+<div class="form-box">
+<input type="text" id="name" placeholder="الاسم واللقب">
+<div id="nameErr" class="error"></div>
+</div>
+
+<div class="form-box">
+<input type="text" id="phone" placeholder="رقم الهاتف">
+<div id="phoneErr" class="error"></div>
+</div>
+
+<div class="form-box">
+<select id="wilaya"></select>
+</div>
+
+<div class="delivery">
+<div onclick="selectDelivery('home')">توصيل للمنزل</div>
+<div onclick="selectDelivery('desk')">توصيل للمكتب</div>
+</div>
+
+<h3>الكمية</h3>
+<button onclick="changeQty(-1)">-</button>
+<input type="number" id="qty" value="1" min="1" onchange="updateTotal()">
+<button onclick="changeQty(1)">+</button>
+<p class="shake" id="stockText">متبقي 10 فقط</p>
+
+<h3>السعر الإجمالي: <span id="total">0</span> DA</h3>
+<p>الرجاء التأكد من معلوماتك قبل الطلب</p>
+
+<button onclick="submitOrder()" style="background:white;color:#0f3d2e;font-weight:bold">
+تأكيد الطلب
+</button>
+
+<div class="overlay" id="overlay">
+<div class="success">✔</div>
+<h2>تم تأكيد الطلب</h2>
+<p>سيتم الاتصال بك من طرف فريق sahladz لتأكيد طلبك</p>
+</div>
+
+<script>
+// 🎆 مفرقعات عند الدخول
+window.onload=()=>{confetti({particleCount:200,spread:120})}
+
+// ⏳ عداد 48 ساعة
+let end=Date.now()+48*60*60*1000
+setInterval(()=>{
+let diff=end-Date.now()
+let h=Math.floor(diff/3600000)
+let m=Math.floor((diff%3600000)/60000)
+let s=Math.floor((diff%60000)/1000)
+document.getElementById("h").innerHTML=h+"س"
+document.getElementById("m").innerHTML=m+"د"
+document.getElementById("s").innerHTML=s+"ث"
+},1000)
+
+// 🖼️ معرض الصور المحلي
+let images=[
+"images/product1.jpg",
+"images/product2.jpg",
+"images/product3.jpg",
+"images/product4.jpg",
+"images/product5.jpg"
+]
+let i=0
+let img=document.getElementById("img")
+function next(){i=(i+1)%images.length;img.src=images[i]}
+function prev(){i=(i-1+images.length)%images.length;img.src=images[i]}
+let startX=0
+img.addEventListener("touchstart",e=>startX=e.touches[0].clientX)
+img.addEventListener("touchend",e=>{
+let endX=e.changedTouches[0].clientX
+if(startX-endX>50)next()
+if(endX-startX>50)prev()
+})
+
+// 🏷️ الولايات بالعربية + أسعار التوصيل
+const prices={
+"أدرار":{home:1300,desk:970},"الشلف":{home:800,desk:570},"الأغواط":{home:950,desk:670},
+"أم البواقي":{home:800,desk:570},"باتنة":{home:800,desk:570},"بجاية":{home:800,desk:570},
+"بسكرة":{home:950,desk:670},"بشار":{home:1250,desk:770},"البليدة":{home:600,desk:470},
+"البويرة":{home:750,desk:570},"تمنراست":{home:1500,desk:1120},"تبسة":{home:900,desk:570},
+"تلمسان":{home:850,desk:570},"تيارت":{home:800,desk:570},"تيزي وزو":{home:850,desk:570},
+"الجزائر":{home:650,desk:420},"الجلفة":{home:850,desk:570},"جيجل":{home:800,desk:570},
+"سطيف":{home:850,desk:570},"سعيدة":{home:850,desk:620},"سكيكدة":{home:850,desk:570},
+"سيدي بلعباس":{home:850,desk:570},"عنابة":{home:850,desk:570},"قالمة":{home:850,desk:570},
+"قسنطينة":{home:850,desk:570},"المدية":{home:500,desk:370},"مستغانم":{home:850,desk:570},
+"المسيلة":{home:800,desk:570},"معسكر":{home:800,desk:570},"ورقلة":{home:1000,desk:670},
+"وهران":{home:800,desk:570},"البيض":{home:1000,desk:670},"برج بوعريريج":{home:800,desk:570},
+"البومرداس":{home:800,desk:570},"طارف":{home:850,desk:570},"تيسمسيلت":{home:750,desk:570},
+"الوادي":{home:950,desk:670},"خنشلة":{home:850,desk:570},"سوق أهراس":{home:850,desk:570},
+"تيبازة":{home:800,desk:570},"ميلة":{home:850,desk:570},"عين الدفلة":{home:850,desk:570},
+"النعامة":{home:1200,desk:670},"عين تموشنت":{home:850,desk:570},"غرداية":{home:950,desk:670},
+"غليزان":{home:850,desk:570},"تيميمون":{home:1400,desk:0},"أولاد جلال":{home:950,desk:670},
+"بني عباس":{home:1400,desk:970},"إن صالح":{home:1600,desk:0},"إن قزام":{home:1600,desk:0},
+"تقرت":{home:950,desk:670},"المغير":{home:950,desk:0},"المنيعة":{home:1000,desk:0}
+}
+
+// تحميل الولايات في القائمة
+let wilaya=document.getElementById("wilaya")
+wilaya.innerHTML="<option value=''>اختر الولاية</option>"
+Object.keys(prices).forEach(w=>{
+let op=document.createElement("option")
+op.value=w
+op.textContent=w
+wilaya.appendChild(op)
+})
+
+let selectedDelivery=null
+function selectDelivery(type){
+selectedDelivery=type
+document.querySelectorAll(".delivery div").forEach(d=>d.classList.remove("selected"))
+event.target.classList.add("selected")
+updateTotal()
+}
+
+function changeQty(v){
+qty.value=Math.max(1,parseInt(qty.value)+v)
+updateTotal()
+}
+
+function updateTotal(){
+if(!selectedDelivery||!wilaya.value)return
+let deliveryPrice=prices[wilaya.value][selectedDelivery]
+if(deliveryPrice===0){total.innerHTML="لا يوجد";return}
+total.innerHTML=parseInt(qty.value)*1350+deliveryPrice
+}
+
+function submitOrder(){
+if(name.value===""){nameErr.innerHTML="الرجاء ملء هذه الخانة";return}
+else{nameErr.innerHTML=""}
+if(!/^[0-9]+$/.test(phone.value)){phoneErr.innerHTML="الرجاء استعمال الأرقام فقط";return}
+else{phoneErr.innerHTML=""}
+overlay.style.display="flex"
+}
+</script>
+
+</body>
+</html>
